@@ -20,7 +20,9 @@ import {
   Send,
   Loader2,
   Menu,
-  X
+  X,
+  Copy,
+  Check
 } from 'lucide-react';
 import { 
   LineChart, 
@@ -73,6 +75,14 @@ export default function App() {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [kernelMessages]);
+
+  const [copiedId, setCopiedId] = useState<string | number | null>(null);
+
+  const handleCopy = (text: string, id: string | number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -411,10 +421,24 @@ export default function App() {
                         {msg.role === 'user' ? <User className="w-4 h-4 text-blue-400" /> : <Cpu className="w-4 h-4 text-[#00ff41]" />}
                       </div>
                       <div className={cn(
-                        "p-4 rounded-2xl text-sm leading-relaxed",
+                        "p-4 rounded-2xl text-sm leading-relaxed relative group/msg",
                         msg.role === 'user' ? "bg-blue-500/10 text-blue-100 rounded-tr-none" : "bg-white/5 text-white/90 rounded-tl-none border border-white/5"
                       )}>
                         {msg.text}
+                        <button 
+                          onClick={() => handleCopy(msg.text, idx)}
+                          className={cn(
+                            "absolute top-2 opacity-0 group-hover/msg:opacity-100 transition-opacity p-1.5 hover:bg-white/10 rounded-md",
+                            msg.role === 'user' ? "right-full mr-2" : "left-full ml-2"
+                          )}
+                          title="Copier le message"
+                        >
+                          {copiedId === idx ? (
+                            <Check className="w-3.5 h-3.5 text-green-500" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5 text-white/40" />
+                          )}
+                        </button>
                       </div>
                     </motion.div>
                   ))}
